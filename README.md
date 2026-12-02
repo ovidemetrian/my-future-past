@@ -1,7 +1,7 @@
 # My Future Past
 
 **An audio-player résumé.**  
-*Lumină, nu vrăjeală. (Light, not deception.)*
+*Lumină, nu vrăjală. (Light, not trickery, not deception.)*
 
 A job application built as a vinyl record player. Three sides, narrated, in one HTML file — no framework, no bundler, no build step, no dependencies.
 
