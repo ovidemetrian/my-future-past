@@ -40,7 +40,7 @@ AI AND MUSIC
 - Creator of the Ten Laws of AI (10lawsofai.com) and the GGI / SYNTHIOSIS framework;
   governance submissions to NIST and CDAO / Tradewinds (2026)
 - Cross-model evaluation: Claude, Gemini, Grok, ChatGPT
-- AI music producer: 2,000+ Suno compositions, 100+ published tracks (youtube.com/@mobiusbar)
+- AI music producer: 1,000+ Suno compositions, 100+ published tracks (youtube.com/@mobiusbar)
 
 AUDIO ENGINEERING HIGHLIGHT
 Engineered and recorded "The Power of Five" with pianist Ariel Bogoslavsky, performing on
