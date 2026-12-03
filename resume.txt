@@ -11,7 +11,8 @@ Recent work: mobile UI/UX for music, AV, home control and AI tools, shipped as i
 BUSINESS HISTORY
 1994 - 2013   Absolute Sound Systems, founder
 2013 - now    Media Content Delivery LLC, founder (the continuation)
-2023 - now    Smart Homes by Ovi, system architect and designer
+2017 - now    Smart Homes by Ovi, smart-home division of Media Content Delivery
+              (website launched 2023); system architect and designer
 
 HARDWARE AND INSTALLATION
 - Smart home and automation: Crestron, Lutron, Control4, Sonos, Josh.ai
