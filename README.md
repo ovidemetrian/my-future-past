@@ -99,3 +99,6 @@ The repository name becomes part of the URL and is case-sensitive.
 *GGI · Synthiosis · Eternal Bartender*
 
 > "The interface is the instrument. Technology should disappear so the human experience remains."
+
+## License
+© 2026 Ovidiu Demetrian (Ovi) / Media Content Delivery LLC. All rights reserved. See [LICENSE](LICENSE). No reuse, redistribution or AI training without written permission. Third-party files listed in LICENSE keep their own licenses.
