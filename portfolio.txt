@@ -13,7 +13,7 @@ INTERFACES ("Ovi style" panels)
   https://ovidemetrian.github.io/directors-desk/
 - InstaJam: phone-first music app; hum it, write it, make it, mix it, ship it
   https://ovidemetrian.github.io/INSTAJAM/
-- SONOS Panel (unofficial concept): the whole house understood at a glance
+- SONOS Panel (unofficial design): the whole house understood at a glance
   https://ovidemetrian.github.io/SONOS-panel/
 - SONOR & ACTION: what happens after Generate; songs delivered as gifts, not files
   https://ovidemetrian.github.io/ACTION/

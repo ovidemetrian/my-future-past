@@ -1,7 +1,7 @@
 {
   "name": "showgate",
   "version": "0.1.0",
-  "description": "Room connector between Claude and Q-SYS (QRC) with human-held rules. Concept by Ovi, built with Claude.",
+  "description": "Room connector between Claude and Q-SYS (QRC) with human-held rules. Created by Ovi, built with Claude.",
   "main": "showgate.js",
   "scripts": {
     "proof": "node proof-run.js",

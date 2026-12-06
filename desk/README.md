@@ -2,7 +2,7 @@
 
 **The director calls the cue. Claude operates. HUSH stays human.**
 
-A broadcast desk for live and hybrid shows, built so the director is not glued to a chair. Concept by Ovi, built with Claude.
+A broadcast desk for live and hybrid shows, built so the director is not glued to a chair. Created by Ovi, built with Claude.
 
 [Open the desk](https://ovidemetrian.github.io/my-future-past/desk/)
 
@@ -39,4 +39,4 @@ At that size no director can watch everything. So the desk has to change from sh
 
 ---
 
-*Concept by Ovi, built with Claude. A working simulation today; real rooms next.*
+*Created by Ovi, built with Claude. A working simulation today; real rooms next.*

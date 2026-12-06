@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * ShowGate — the room connector between Claude and a Q-SYS Core (over QRC).
- * Concept by Ovi · built with Claude.
+ * Created by Ovi · built with Claude.
  *
  * The rules live here, not in the AI:
  *   1. The human holds the switch. OFF: no tools at all. WATCH: Claude may look, never act. ON: Claude may act.

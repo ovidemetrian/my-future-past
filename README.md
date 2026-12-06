@@ -89,7 +89,7 @@ The repository name becomes part of the URL and is case-sensitive.
 
 - **Möbius Bar Desk** (News verification with three checking agents) → https://ovidemetrian.github.io/mobiusbar/
 - **GGI Control Panel** (AI governance framework, since December 2025) → https://ovidemetrian.github.io/GGI-GENIAL-GENUINE-INTELLIGENCE/
-- **SONOS Panel** (room-first whole-home audio controller concept) → https://ovidemetrian.github.io/SONOS-panel/
+- **SONOS Panel** (room-first whole-home audio controller design) → https://ovidemetrian.github.io/SONOS-panel/
 - **NoEscape Navigator** (Dark pattern museum) → https://ovidemetrian.github.io/Netscape/
 - **Ten Laws of AI** → https://10lawsofai.com
 

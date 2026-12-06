@@ -37,7 +37,7 @@ LOGISTICS AND PRODUCTION
 - Shows run from my own rundowns and cues
 
 AI AND MUSIC
-- Built with Claude: concepts and design by me, programmed together with Claude
+- Built with Claude: created and designed by me, programmed together with Claude
 - Creator of the Ten Laws of AI (10lawsofai.com) and the GGI / SYNTHIOSIS framework;
   governance submissions to NIST and CDAO / Tradewinds (2026)
 - Cross-model evaluation: Claude, Gemini, Grok, ChatGPT

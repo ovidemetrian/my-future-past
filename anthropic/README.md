@@ -4,4 +4,4 @@ Ovi Demetrian's interactive résumé for Anthropic's AV Production Specialist ro
 
 Live page: https://ovidemetrian.github.io/my-future-past/anthropic/
 
-Concepts by Ovi Demetrian, programmed with Claude. © 2026 Media Content Delivery, LLC.
+Created by Ovi Demetrian, programmed with Claude. © 2026 Media Content Delivery, LLC.

@@ -4,7 +4,7 @@
 
 ShowGate is the room connector between Claude and a Q-SYS Core. It speaks QRC, Q-SYS's own external control protocol (JSON-RPC over TCP, port 1710), and gives Claude a short list of tools with the crew's rules built in.
 
-Concept by Ovi · built with Claude.
+Created by Ovi · built with Claude.
 
 ## The rules, in the code
 
