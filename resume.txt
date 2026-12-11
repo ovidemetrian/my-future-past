@@ -31,6 +31,7 @@ SOFTWARE AND INTERFACE DESIGN
   generator, and routing to 8 screens, all fired on cue. Crew phones replace radio chatter with silent Standby / Go / Copy / Done.
   A green check appears only when the gear itself confirms the change. A local show
   server runs the whole show with no internet. Q-SYS integration over QRC, sACN lighting
+  https://ovidemetrian.github.io/directors-desk/
 - Authored an open, vendor-neutral connector standard: every brand equal at control,
   makers build their own connector, gear-verified read-back, no codecs to license
 - SONOS panel and EPIC HOME: room-first, whole-home controllers for multi-zone audio and
@@ -39,6 +40,7 @@ SOFTWARE AND INTERFACE DESIGN
   with SHA-256 / Merkle audit trails
 - BACKSTAGE: background and green-screen plate generator, exported as layers for show
   screens and video editing; a pro edition feeds the Director's Desk
+  https://ovidemetrian.github.io/BACKSTAGE/
 - Spatial audio engine on the Web Audio API: HRTF panning, head tracking (17 versions)
 - Ships as installable web apps (PWA), Android, Chrome extensions (Manifest V3) and
   Microsoft 365 agents, from one design
