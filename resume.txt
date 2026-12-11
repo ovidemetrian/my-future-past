@@ -26,8 +26,9 @@ HARDWARE AND SYSTEMS
   for acts including Michael Jackson and Depeche Mode; crew radio systems
 
 SOFTWARE AND INTERFACE DESIGN
-- Director's Desk: a tablet broadcast desk that runs sound, video and lighting from one
-  cue stack. Crew phones replace radio chatter with silent Standby / Go / Copy / Done.
+- Director's Desk: a tablet broadcast desk that runs sound, video, lighting and graphics
+  from one cue stack: titling and lower thirds, backgrounds from my own BACKSTAGE
+  generator, and routing to 8 screens, all fired on cue. Crew phones replace radio chatter with silent Standby / Go / Copy / Done.
   A green check appears only when the gear itself confirms the change. A local show
   server runs the whole show with no internet. Q-SYS integration over QRC, sACN lighting
 - Authored an open, vendor-neutral connector standard: every brand equal at control,
@@ -36,6 +37,8 @@ SOFTWARE AND INTERFACE DESIGN
   lighting from any brand, local-first
 - GGI Control Panel: 5,400-line, 41-release Android console for comparing AI systems,
   with SHA-256 / Merkle audit trails
+- BACKSTAGE: background and green-screen plate generator, exported as layers for show
+  screens and video editing; a pro edition feeds the Director's Desk
 - Spatial audio engine on the Web Audio API: HRTF panning, head tracking (17 versions)
 - Ships as installable web apps (PWA), Android, Chrome extensions (Manifest V3) and
   Microsoft 365 agents, from one design
