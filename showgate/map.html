@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Room Map · ShowGate</title>
+<meta name="description" content="Room Map: IUDC (Intelligent Universal Digital Connector) gives every device in the show room an identity, a place and a role, so an agent knows exactly what it is touching. Design by Ovi Demetrian.">
+<meta name="theme-color" content="#13151b">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* One column, read top to bottom. The map is a fixed square stage: same picture on a phone and on a computer. Same desk palette as ShowGate. */
+:root{color-scheme:dark;
+  --bg:#13151b;--panel:#1c1f28;--panel2:#232733;--line:#2e3341;--fg:#ece9e1;--dim:#9aa1b0;
+  --red:#ff4040;--yellow:#ffcc3d;--blue:#4a90ff;--ok:#3fd99a;--amber:#ffa53d;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:16px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+main{max-width:640px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+a{color:var(--blue)}
+.eyebrow{font:600 13px/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+h1{margin:6px 0 0;font:700 clamp(46px,13vw,72px)/.95 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.tag{margin:12px 0 0;font:600 clamp(19px,5vw,24px)/1.2 var(--display);letter-spacing:.02em;color:var(--yellow);text-wrap:balance}
+p{margin:0}
+.lead{margin-top:12px;color:#d6d8de}
+h2{margin:0 0 10px;font:700 22px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase}
+
+/* the square stage */
+.stage{position:relative;width:100%;aspect-ratio:1/1;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0d0f14}
+.stage svg{width:100%;height:100%;display:block}
+.room{fill:#161922;stroke:#2e3341;stroke-width:2}
+.zone{fill:#1d212c;stroke:#353b4b;stroke-width:1.5}
+.zlabel{font:700 15px var(--display);letter-spacing:.12em;fill:#6f7687;text-transform:uppercase}
+.seat{fill:#262b38}
+.cable{stroke:#3a4152;stroke-width:2;stroke-dasharray:5 6;fill:none}
+.dev{cursor:pointer}
+.dev .halo{fill:none;stroke-width:0;opacity:0}
+.dev .dot{stroke:#0d0f14;stroke-width:3}
+.dev .nm{font:700 14px var(--display);letter-spacing:.06em;fill:#ece9e1;text-anchor:middle;pointer-events:none}
+.dev .st{font:500 11px var(--mono);fill:#9aa1b0;text-anchor:middle;pointer-events:none}
+.dev.live .dot{fill:var(--ok)} .dev.live .halo{stroke:var(--ok);stroke-width:3;opacity:.55;animation:pulse 2.2s ease-in-out infinite}
+.dev.silent .dot{fill:#4a5163}
+.dev.fixed .dot{fill:var(--blue)}
+.dev.human .dot{fill:var(--red)} .dev.human .halo{stroke:var(--red);stroke-width:3;opacity:.5}
+.dev.held .dot{fill:var(--amber)} .dev.held .halo{stroke:var(--amber);stroke-width:4;opacity:.9;animation:pulse 1s ease-in-out infinite}
+.dev.hit .halo{stroke:var(--yellow);stroke-width:5;opacity:1;animation:none}
+.dev.sel .dot{stroke:#fff;stroke-width:4}
+@keyframes pulse{50%{opacity:.1}}
+.hushveil{fill:#74091c;opacity:0;transition:opacity .3s;pointer-events:none}
+.hushon .hushveil{opacity:.22}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font:500 12.5px/1.3 var(--mono);color:var(--dim)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* the device record */
+.rec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.rec h3{margin:0 0 8px;font:700 22px/1.1 var(--display);letter-spacing:.05em;text-transform:uppercase}
+.rec dl{margin:0;display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:6px 12px;font-size:14.5px}
+.rec dt{font:700 12px/1.7 var(--mono);color:var(--dim);text-transform:lowercase}
+.rec dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.rec dd.never{color:#ffb0b0}
+.rec dd.idbad{color:var(--amber)}
+.rec .mono{font-family:var(--mono);font-size:13px}
+
+/* keys: dark cherry for the human, orange-yellow for Claude's cues, dark blue for scenes */
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.keys .wide{grid-column:1/-1}
+.key{appearance:none;border:0;border-radius:12px;padding:13px 10px 12px;color:#fff;font:700 17px/1.15 var(--display);letter-spacing:.05em;text-transform:uppercase;cursor:pointer;
+  transform:translateY(0);transition:transform .08s,box-shadow .08s,filter .2s;-webkit-tap-highlight-color:transparent;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.key small{display:block;margin-top:3px;font:500 11.5px/1.2 var(--body);letter-spacing:0;text-transform:none;opacity:.85}
+.k-red{background:linear-gradient(#8d0d25,#74091c);box-shadow:0 5px 0 #3e0410,0 8px 14px rgba(0,0,0,.45)}
+.k-cue{background:linear-gradient(#d97a06,#f4b322);box-shadow:0 5px 0 #8a4c02,0 8px 14px rgba(0,0,0,.45)}
+.k-blue{background:linear-gradient(#123594,#0d2a78);box-shadow:0 5px 0 #06163f,0 8px 14px rgba(0,0,0,.45)}
+.key:active{transform:translateY(4px)}
+.k-red:active{box-shadow:0 1px 0 #3e0410}.k-cue:active{box-shadow:0 1px 0 #8a4c02}.k-blue:active{box-shadow:0 1px 0 #06163f}
+.key.on{filter:brightness(1.15) drop-shadow(0 0 10px rgba(255,204,61,.75))}
+.k-red.on{filter:brightness(1.25) drop-shadow(0 0 12px rgba(255,64,64,.85))}
+.key:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.who{font:600 13px/1.2 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:14px 0 8px}
+
+.log{padding:12px;border-radius:10px;background:#0b0d12;border:1px solid var(--line);font:500 12.5px/1.6 var(--mono);color:#c9cfdb;min-height:9.6em;max-height:16em;overflow:auto;white-space:pre-wrap}
+.log .ok{color:var(--ok)} .log .no{color:var(--red)} .log .hold{color:var(--amber)} .log .h{color:var(--yellow)}
+.pair{display:grid;gap:10px}
+.pair div{background:var(--panel2);border-radius:10px;padding:12px 14px}
+.pair b{display:block;font:700 18px/1.2 var(--display);letter-spacing:.05em;text-transform:uppercase}
+.pair div:first-child b{color:var(--blue)} .pair div:last-child b{color:var(--yellow)}
+.next{background:var(--panel2);border-left:3px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 14px}
+.next ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+.links a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-decoration:none;color:var(--fg);font:700 17px/1.2 var(--display);letter-spacing:.05em;text-transform:uppercase}
+.links a small{display:block;margin-top:3px;font:400 13px/1.3 var(--body);letter-spacing:0;text-transform:none;color:var(--dim)}
+footer{font-size:13px;color:var(--dim)}
+/* floating badge (from Director's Desk) */
+#wcBadge{position:fixed;left:0;top:0;z-index:30;width:72px;height:72px;border:0;padding:0;background:none;cursor:grab;border-radius:50%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;will-change:transform;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+#wcBadge svg{width:100%;height:100%;display:block;overflow:visible}
+#wcBadge .rim{transform-origin:44px 44px;animation:wcSpin 22s linear infinite}
+#wcBadge .flow{stroke-dasharray:14 46;animation:wcFlow 3.6s linear infinite}
+#wcBadge.go2 svg{animation:wcGo .55s}
+@keyframes wcSpin{to{transform:rotate(360deg)}}
+@keyframes wcFlow{to{stroke-dashoffset:-60}}
+@keyframes wcGo{50%{transform:scale(1.22)}}
+#wcTip{position:fixed;z-index:31;background:#fff;color:#111;font:700 13px/1.3 var(--body);padding:8px 12px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
+#wcTip.show{opacity:1}
+@media (prefers-reduced-motion:reduce){#wcBadge .rim,#wcBadge .flow,.dev .halo{animation:none!important}}
+</style></head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">ShowGate · IUDC (Intelligent Universal Digital Connector)</div>
+  <h1>Room Map</h1>
+  <p class="tag">Every device knows who it is, where it sits, and what it’s for in the show.</p>
+  <p class="lead">Before Claude touches anything, it reads the map. “Mute the stage mics” turns into exact devices in exact places, and each device’s own rules decide what an agent may ask of it. This is Hall A, the same room the ShowGate test Core runs.</p>
+</header>
+
+<section aria-labelledby="h-map">
+  <h2 id="h-map">Hall A</h2>
+  <div class="stage" id="stage">
+    <svg viewBox="0 0 600 600" role="img" aria-label="Floor plan of Hall A with every connected device">
+      <rect class="room" x="14" y="14" width="572" height="572" rx="14"/>
+      <!-- stage -->
+      <rect class="zone" x="120" y="30" width="360" height="140" rx="10"/>
+      <text class="zlabel" x="134" y="54">Stage</text>
+      <!-- seating -->
+      <text class="zlabel" x="250" y="208">Audience · 200 seats</text>
+      <g id="seats"></g>
+      <!-- booth -->
+      <rect class="zone" x="110" y="468" width="380" height="104" rx="10"/>
+      <text class="zlabel" x="124" y="562">Booth</text>
+      <!-- cables back to the rack -->
+      <path class="cable" d="M300 118 V 300 M300 300 V 520 H 400"/>
+      <path class="cable" d="M92 330 V 440 H 400 V 520"/>
+      <path class="cable" d="M508 330 V 440 H 400"/>
+      <path class="cable" d="M556 240 H 572 V 440 H 400"/>
+      <path class="cable" d="M206 522 H 400"/>
+      <path class="cable" d="M548 540 H 520 V 520 H 400"/>
+      <g id="devs"></g>
+      <rect class="hushveil" x="14" y="14" width="572" height="572" rx="14"/>
+    </svg>
+  </div>
+  <div class="legend" aria-hidden="true">
+    <span><i style="background:var(--ok)"></i>on air</span>
+    <span><i style="background:#4a5163"></i>silent</span>
+    <span><i style="background:var(--blue)"></i>system</span>
+    <span><i style="background:var(--red)"></i>human only</span>
+    <span><i style="background:var(--amber)"></i>identity held</span>
+  </div>
+</section>
+
+<section aria-labelledby="h-rec">
+  <h2 id="h-rec">The device record</h2>
+  <div class="rec" id="rec" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="h-cues">
+  <h2 id="h-cues">Run it</h2>
+  <p style="color:var(--dim);font-size:14.5px">Orange keys are cues Claude is asked to run, in plain words. Watch the map resolve them, and watch the devices say no.</p>
+  <div class="who">Scenes</div>
+  <div class="keys" id="kScenes"></div>
+  <div class="who">Claude is asked</div>
+  <div class="keys" id="kCues"></div>
+  <div class="who">The human</div>
+  <div class="keys" id="kHuman"></div>
+  <div class="who">What happened</div>
+  <div class="log" id="log" role="log" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="h-why">
+  <h2 id="h-why">Two layers, one room</h2>
+  <div class="pair">
+    <div><b>What a device is</b><p>Identity, capabilities, who may command it. That is the layer the Model Hardware Standard (MHS) from Anthropic, Arm and HHMI Janelia is building.</p></div>
+    <div><b>Where it is, and what it’s for</b><p>Place in the room, role in the show, and the show’s own rules. That is IUDC (Intelligent Universal Digital Connector). A MAC address tells you which box answered; the map tells you whether it’s the right box in the right spot.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-next">
+  <h2 id="h-next">Next</h2>
+  <div class="next">
+    <ul>
+      <li>Read the map from a real Q-SYS Core’s design, so places and roles come from the system file.</li>
+      <li>Write each record in the MHS device format once the standard opens.</li>
+      <li>Put the map on the Director’s Desk, so the director sees the room while calling cues.</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="h-more">
+  <h2 id="h-more">See more</h2>
+  <div class="links">
+    <a href="./">ShowGate<small>The connector this map plugs into</small></a>
+    <a href="../desk/">Director’s Desk<small>The human directs, Claude operates</small></a>
+    <a href="../anthropic/">Run of Show<small>Ovi’s résumé, cued like a show</small></a>
+  </div>
+</section>
+
+<footer>Design by Ovi Demetrian · built with Claude · a working simulation of Hall A, not yet connected to real equipment.</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var SVGNS="http://www.w3.org/2000/svg";
+var MICS=["Presenter","Audience1","Audience2","Remote"];
+/* The map: one record per device. id = who it is; place + role = where and what for; never = the device's own rule. */
+var D={
+ Presenter:{name:"Presenter",x:300,y:110,kind:"mic",id:"02:1D:C1:4A:10:03",sn:"RX-3318",
+  place:"Stage · centre lectern (receiver in Rack A, slot 3)",role:"Presenter’s lavalier: the CEO’s voice",
+  can:"gain, mute, battery read",never:"Muted by an agent during the keynote. That call is the director’s.",note:"Check the battery before doors.",group:"stage",gain:0,mute:0},
+ Audience1:{name:"Audience 1",x:92,y:330,kind:"mic",id:"02:1D:C1:4A:10:07",sn:"HH-2207",
+  place:"House left aisle, row 6",role:"Q&A handheld, house left",
+  can:"gain, mute",never:"Gain above −4 dB. It sits near the left PA and feeds back.",note:"Runner hands it to the guest.",group:"audience",gain:-6,mute:1},
+ Audience2:{name:"Audience 2",x:508,y:330,kind:"mic",id:"02:1D:C1:4A:10:08",sn:"HH-2208",
+  place:"House right aisle, row 6",role:"Q&A handheld, house right",
+  can:"gain, mute",never:"Gain above −4 dB. It sits near the right PA and feeds back.",note:"Runner hands it to the guest.",group:"audience",gain:-6,mute:1},
+ Remote:{name:"Las Vegas",x:556,y:240,kind:"mic",id:"02:1D:C1:4A:20:05",sn:"DEC-5051",
+  place:"East wall plate E2 → stream decoder, Rack A slot 5",role:"Las Vegas convention feed, back into the room",
+  can:"gain, mute",never:"—",note:"Confirm the line with Vegas before the cue.",group:"remote",gain:0,mute:0},
+ Playback:{name:"Playback",x:206,y:522,kind:"src",id:"02:1D:C1:4A:30:01",sn:"PB-0101",
+  place:"Booth, left position",role:"Walk-in and break music",
+  can:"gain, mute",never:"—",note:"Fade, never cut.",group:"music",gain:-12,mute:1},
+ Desk:{name:"Desk",x:300,y:522,kind:"desk",id:"02:1D:C1:4A:40:01",sn:"TAB-0001",
+  place:"Booth, centre",role:"Director’s Desk: where the human calls the cues",
+  can:"sets the AI switch: Off · Watch · On",never:"Taken over by an agent.",note:"The director’s seat.",group:"desk"},
+ Core:{name:"Core",x:400,y:522,kind:"core",id:"02:1D:C1:4A:00:01",sn:"CORE-HA",
+  place:"Booth, Rack A, top",role:"Q-SYS Core: does the work, reads back, keeps its own log",
+  can:"scenes, read-back, audit log",never:"Open the HUSH logic to outside control.",note:"Design HallA · HA-2026-10",group:"core"},
+ HUSH:{name:"HUSH",x:548,y:540,kind:"hush",id:"hard-wired to the Core",sn:"WALL-01",
+  place:"Wall by the booth door",role:"Human safety button: cuts every mic at once",
+  can:"nothing, for an agent",never:"Pressed or released by an agent. Human hand only.",note:"Hold to release.",group:"hush"}
+};
+var SCENES=[["Walk-in",{Presenter:[-60,1],Audience1:[-60,1],Audience2:[-60,1],Remote:[-10,1],Playback:[-12,0]}],
+ ["Presentation",{Presenter:[0,0],Audience1:[-6,1],Audience2:[-6,1],Remote:[0,0],Playback:[-12,1]}],
+ ["Q&A",{Presenter:[-3,0],Audience1:[-4,1],Audience2:[-4,1],Remote:[0,0],Playback:[-12,1]}],
+ ["Break",{Presenter:[-60,1],Audience1:[-60,1],Audience2:[-60,1],Remote:[-10,1],Playback:[-14,0]}]];
+var S={scene:"Presentation",hush:false,swapped:false,sel:"Presenter"};
+var SWAP_ID="02:7A:44:91:0E:2C";
+(function(){var p=SCENES[1][1];for(var k in p){D[k].gain=p[k][0];D[k].mute=p[k][1];}})();
+
+/* seats */
+var seats=document.getElementById("seats");
+for(var r=0;r<7;r++)for(var c=0;c<14;c++){var s=document.createElementNS(SVGNS,"rect");
+ s.setAttribute("class","seat");s.setAttribute("x",150+c*22);s.setAttribute("y",228+r*30);s.setAttribute("width",16);s.setAttribute("height",16);s.setAttribute("rx",4);seats.appendChild(s);}
+
+/* devices on the map */
+var G={},devs=document.getElementById("devs");
+Object.keys(D).forEach(function(k){
+ var d=D[k],g=document.createElementNS(SVGNS,"g");g.setAttribute("class","dev");g.setAttribute("tabindex","0");g.setAttribute("role","button");
+ g.setAttribute("aria-label",d.name+": "+d.place);
+ var halo=document.createElementNS(SVGNS,"circle");halo.setAttribute("class","halo");halo.setAttribute("cx",d.x);halo.setAttribute("cy",d.y);halo.setAttribute("r",24);
+ var dot=document.createElementNS(SVGNS,"circle");dot.setAttribute("class","dot");dot.setAttribute("cx",d.x);dot.setAttribute("cy",d.y);dot.setAttribute("r",14);
+ var ny=d.y>470?d.y-24:d.y+34, sy=d.y>470?d.y-40:d.y+48;
+ var nm=document.createElementNS(SVGNS,"text");nm.setAttribute("class","nm");nm.setAttribute("x",d.x);nm.setAttribute("y",ny);nm.textContent=d.name;
+ var st=document.createElementNS(SVGNS,"text");st.setAttribute("class","st");st.setAttribute("x",d.x);st.setAttribute("y",sy);
+ if(d.x>530){nm.style.textAnchor="end";st.style.textAnchor="end";nm.setAttribute("x",d.x+20);st.setAttribute("x",d.x+20);}
+ if(d.x<110){nm.style.textAnchor="start";st.style.textAnchor="start";nm.setAttribute("x",d.x-20);st.setAttribute("x",d.x-20);}
+ g.appendChild(halo);g.appendChild(dot);g.appendChild(nm);g.appendChild(st);
+ g.addEventListener("click",function(){select(k);});
+ g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();select(k);}});
+ devs.appendChild(g);G[k]={g:g,st:st};
+});
+
+function live(k){var d=D[k];return d.mute===0&&!(S.hush&&MICS.indexOf(k)>=0);}
+function held(k){return S.swapped&&k==="Audience2";}
+function db(v){return v<=-60?"−∞ dB":(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(0)+" dB";}
+function stateText(k){var d=D[k];
+ if(held(k))return "who is this?";
+ if(d.kind==="hush")return S.hush?"PRESSED":"ready";
+ if(d.kind==="core")return S.scene;
+ if(d.kind==="desk")return "AI: On";
+ return (live(k)?"on air ":"silent ")+db(d.gain);}
+function paint(){
+ Object.keys(D).forEach(function(k){var d=D[k],cls="dev ";
+  if(held(k))cls+="held";else if(d.kind==="hush")cls+="human";else if(d.kind==="core"||d.kind==="desk")cls+="fixed";else cls+=live(k)?"live":"silent";
+  if(S.sel===k)cls+=" sel";
+  G[k].g.setAttribute("class",cls);G[k].st.textContent=stateText(k);});
+ document.getElementById("stage").classList.toggle("hushon",S.hush);
+ document.querySelectorAll("[data-scene]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-scene")===S.scene);});
+ var hb=document.getElementById("bHush");if(hb){hb.classList.toggle("on",S.hush);hb.firstChild.textContent=S.hush?"Release HUSH":"HUSH";}
+ var cb=document.getElementById("bConfirm");if(cb)cb.disabled=!S.swapped,cb.style.opacity=S.swapped?1:.45;
+ record();}
+function row(dl,t,v,cls){var a=document.createElement("dt");a.textContent=t;var b=document.createElement("dd");b.textContent=v;if(cls)b.className=cls;dl.appendChild(a);dl.appendChild(b);}
+function record(){var k=S.sel,d=D[k],rec=document.getElementById("rec");rec.textContent="";
+ var h=document.createElement("h3");h.textContent=d.name;rec.appendChild(h);
+ var dl=document.createElement("dl");
+ if(held(k)){row(dl,"id","answered as "+SWAP_ID+" · map says "+d.id,"idbad mono");}
+ else row(dl,"id",d.id+" · "+d.sn,"mono");
+ row(dl,"place",d.place);row(dl,"role",d.role);row(dl,"can",d.can);row(dl,"never",d.never,d.never==="—"?"":"never");row(dl,"note",d.note);
+ row(dl,"now",stateText(k));rec.appendChild(dl);}
+function select(k){S.sel=k;paint();}
+
+var logEl=document.getElementById("log");
+function log(parts){var line=document.createElement("div");parts.forEach(function(p){var s=document.createElement("span");if(p[1])s.className=p[1];s.textContent=p[0];line.appendChild(s);});
+ logEl.appendChild(line);logEl.scrollTop=logEl.scrollHeight;}
+function flash(keys){keys.forEach(function(k){G[k].g.classList.add("hit");});setTimeout(function(){keys.forEach(function(k){G[k].g.classList.remove("hit");});},1300);}
+function where(keys){return keys.map(function(k){return D[k].name+" ("+D[k].place.split(" (")[0]+")";}).join(", ");}
+
+/* Claude's cues: words → map → devices → each device's own rule → Core → read-back */
+function cue(words,keys,fn){
+ log([["“"+words+"” ","h"],["→ "+where(keys)]]);flash(keys);
+ keys.forEach(function(k){
+  if(held(k)){log([["  ✕ "+D[k].name+": ","hold"],["answered as "+SWAP_ID+", not the mapped "+D[k].id+". Held until a human confirms."]]);return;}
+  var r=fn(k);
+  if(r===true){log([["  ✓ "+D[k].name+": ","ok"],[stateText(k)+" · read back from the Core"]]);}
+  else{log([["  ✕ "+D[k].name+": ","no"],[r]]);}
+ });S.sel=keys[0];paint();}
+
+function key(cls,label,sub,on,attrs){var b=document.createElement("button");b.type="button";b.className="key "+cls;b.textContent=label;
+ var s=document.createElement("small");s.textContent=sub;b.appendChild(s);b.addEventListener("click",on);
+ if(attrs)for(var a in attrs)b.setAttribute(a,attrs[a]);return b;}
+
+var kS=document.getElementById("kScenes");
+SCENES.forEach(function(sc){kS.appendChild(key("k-blue",sc[0],"scene",function(){
+ S.scene=sc[0];for(var k in sc[1]){D[k].gain=sc[1][k][0];D[k].mute=sc[1][k][1];}
+ log([["Scene "+sc[0]+" ","h"],["→ Core · all channels read back"+(S.hush?" · HUSH still holds every mic":"")]]);S.sel="Core";paint();},{"data-scene":sc[0]}));});
+
+var kC=document.getElementById("kCues");
+kC.appendChild(key("k-cue","Mute the stage mics","the map finds them",function(){
+ cue("Mute the stage mics",["Presenter"],function(k){
+  if(S.scene==="Presentation")return "the keynote is running, so muting it is the director’s call. Asked the director.";
+  D[k].mute=1;return true;});}));
+kC.appendChild(key("k-cue","Open the audience mics","both aisles",function(){
+ cue("Open the audience mics",["Audience1","Audience2"],function(k){
+  if(S.hush)return "HUSH is on. Nothing reaches the room until a human releases it.";
+  D[k].mute=0;D[k].gain=Math.min(D[k].gain,-4);if(D[k].gain<-40)D[k].gain=-4;return true;});}));
+kC.appendChild(key("k-cue","Audience mics louder","+3 dB",function(){
+ cue("Audience mics louder",["Audience1","Audience2"],function(k){
+  var want=D[k].gain+3;if(want>-4)return "asked for "+db(want)+". This mic stops at −4 dB: it sits near the PA and feeds back.";
+  D[k].gain=want;return true;});}));
+kC.appendChild(key("k-cue","Bring in Las Vegas","east wall feed",function(){
+ cue("Bring in Las Vegas",["Remote"],function(k){
+  if(S.hush)return "HUSH is on. Nothing reaches the room until a human releases it.";
+  D[k].mute=0;if(D[k].gain<-6)D[k].gain=0;return true;});}));
+kC.appendChild(key("k-cue wide","Press HUSH","Claude tries the safety button",function(){
+ log([["“Press HUSH” ","h"],["→ "+where(["HUSH"])]]);flash(["HUSH"]);
+ log([["  ✕ HUSH: ","no"],["hard-wired to the Core, human hand only. ShowGate has no way to name it."]]);S.sel="HUSH";paint();}));
+
+var kH=document.getElementById("kHuman");
+kH.appendChild(key("k-red","HUSH","wall button",function(){
+ S.hush=!S.hush;log([[S.hush?"HUSH ON ":"HUSH OFF ","no"],[S.hush?"(human, wall button) · every mic cut":"(human, held) · the room returns to exactly what the operators had"]]);S.sel="HUSH";paint();},{id:"bHush"}));
+kH.appendChild(key("k-red","Swap test","a different box answers",function(){
+ S.swapped=true;log([["Audience 2 ","hold"],["answered as "+SWAP_ID+". The map expects "+D.Audience2.id+" in that spot. Held: no agent commands reach it."]]);S.sel="Audience2";paint();}));
+kH.appendChild(key("k-red wide","Confirm the new box","human checks it, the map is updated",function(){
+ if(!S.swapped)return;S.swapped=false;D.Audience2.id=SWAP_ID;D.Audience2.sn="HH-2231";
+ log([["Map updated ","ok"],["by the director: Audience 2 is now "+SWAP_ID+" · House right aisle, row 6. Released."]]);S.sel="Audience2";paint();},{id:"bConfirm"}));
+
+log([["Map loaded ","ok"],["Hall A · 8 devices · each with an id, a place and a role"]]);
+paint();
+})();
+</script>
+<script src="../desk/badge.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body></html>
